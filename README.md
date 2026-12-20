@@ -37,7 +37,7 @@ Para volver a empezar una demo: panel → Mi cuenta → Reiniciar datos de ejemp
 | Entorno | Worker | Entrada |
 |---|---|---|
 | (sin entorno) | `demos-berutti` | Solo clave (`HOSTS_CON_CLAVE = "*"`). Ya no se usa: queda hasta apagar la clave y después se borra. |
-| `prueba` | `demos-prueba` | Solo hub, atado a `hub-prueba`. |
+| `prueba` | `demos-prueba` | Solo hub, atado a `hub-prueba`. **Apagado** (`workers_dev: false`) cuando no se usa: para probar, `true` acá y en el hub, y publicar los dos. |
 | `produccion` | `demos-berutti` (el mismo, conserva sus secrets) | Hub en `demos.beruttigroup.com` + clave en la URL vieja mientras dura la migración. **Publicado el 20/12/2026.** Lo publica `desplegar.cmd`. |
 | `local` | `demos-local` | Hub local (`npm run dev:hub`, con el hub corriendo en el puerto 8787). |
 

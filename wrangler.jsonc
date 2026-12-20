@@ -28,7 +28,8 @@
   "env": {
     "prueba": {
       "name": "demos-prueba",
-      "workers_dev": true,
+      // Apagado cuando no se usa, igual que hub-prueba (..\hub\wrangler.jsonc).
+      "workers_dev": false,
       "services": [{ "binding": "HUB", "service": "hub-prueba", "entrypoint": "DemosAuth" }],
       "vars": { "HUB_URL": "https://hub-prueba.pberuttidev.workers.dev", "HOSTS_CON_CLAVE": "" }
     },
