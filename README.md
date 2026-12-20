@@ -36,9 +36,9 @@ Para volver a empezar una demo: panel → Mi cuenta → Reiniciar datos de ejemp
 
 | Entorno | Worker | Entrada |
 |---|---|---|
-| (sin entorno) | `demos-berutti` | Solo clave (`HOSTS_CON_CLAVE = "*"`). Es el que publica `desplegar.cmd`, como siempre. |
+| (sin entorno) | `demos-berutti` | Solo clave (`HOSTS_CON_CLAVE = "*"`). Ya no se usa: queda hasta apagar la clave y después se borra. |
 | `prueba` | `demos-prueba` | Solo hub, atado a `hub-prueba`. |
-| `produccion` | `demos-berutti` (el mismo, conserva sus secrets) | Hub en `demos.beruttigroup.com` + clave en la URL vieja mientras dura la migración. Se publica después del hub de producción (sin el Worker `hub`, el service binding no resuelve). |
+| `produccion` | `demos-berutti` (el mismo, conserva sus secrets) | Hub en `demos.beruttigroup.com` + clave en la URL vieja mientras dura la migración. **Publicado el 20/12/2026.** Lo publica `desplegar.cmd`. |
 | `local` | `demos-local` | Hub local (`npm run dev:hub`, con el hub corriendo en el puerto 8787). |
 
 ## Probar
@@ -54,14 +54,14 @@ npm run dev:hub                       (modo hub: primero `npm run dev` en ..\hub
 ```
 npm run armar                                         (rearma las demos y arma dist/)
 npx wrangler deploy --env prueba                      (demos-prueba; antes tiene que estar publicado hub-prueba)
-desplegar.cmd                                         (el de siempre, con clave, hasta pasar a producción)
+desplegar.cmd                                         (tests + armar + wrangler deploy --env produccion)
 ```
 
 ### Migración al hub (sin cortar el acceso)
 
-1. Publicar el hub de producción (`..\hub\docs\DESPLEGAR.md`).
-2. `npx wrangler deploy --env produccion`: `demos.beruttigroup.com` entra con el hub y la URL vieja sigue con la clave.
-   Desde acá, `desplegar.cmd` tiene que publicar con `--env produccion`.
+1. ~~Publicar el hub de producción~~ (hecho el 20/12/2026).
+2. ~~`npx wrangler deploy --env produccion`~~ (hecho el 20/12/2026): `demos.beruttigroup.com` entra con el hub y la URL
+   vieja sigue con la clave. `desplegar.cmd` ya publica con `--env produccion`.
 3. Cuando todo el equipo entra por el hub: en `env.produccion`, `HOSTS_CON_CLAVE = ""` y `workers_dev = false`; publicar
    y borrar los secrets: `npx wrangler secret delete DEMO_USER --env produccion` (y `DEMO_PASSWORD`, `SESSION_SECRET`).
    El entorno sin nombre (solo clave) se borra de `wrangler.jsonc`.
