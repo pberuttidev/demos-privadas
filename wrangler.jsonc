@@ -1,9 +1,15 @@
-// Demos privadas de Berutti Group: UN Worker con login (usuario y clave compartidos por el equipo), selector de las
-// 5 demos completas (Brio, Eje, Compas, Alba, Pausa) y los archivos de cada una. Sin D1 ni R2: las demos corren
-// enteras en el navegador (sql.js + localStorage).
-// Armar:     npm run armar            (copia las demos ya armadas a dist/ y genera src/cabeceras.generated.js)
-// Probar:    npm run dev              (necesita .dev.vars, ver .dev.vars.example)
-// Publicar:  lo hace Pablo, a mano (README.md, seccion "Publicar"). Queda en https://demos-berutti.<subdominio>.workers.dev
+// Demos privadas de Berutti Group: UN Worker que sirve las demos completas detrás de un login. Sin D1 ni R2: las demos
+// corren enteras en el navegador (sql.js + localStorage).
+//
+// Entornos:
+//   (sin entorno)  el de siempre: demos-berutti.pberuttidev.workers.dev con la CLAVE COMPARTIDA (HOSTS_CON_CLAVE = "*").
+//                  Es el que publica desplegar.cmd. Queda igual hasta pasar a "produccion".
+//   prueba         demos-prueba.pberuttidev.workers.dev, solo con la sesión del hub de prueba (hub-prueba).
+//   produccion     demos.beruttigroup.com con la sesión del hub (hub) y, mientras dura la migración, la URL vieja de
+//                  workers.dev con la clave. Mismo Worker "demos-berutti": conserva sus secrets.
+//   local          para probar con el hub en local: npm run dev:hub (README.md).
+//
+// Armar: npm run armar. Publicar: README.md. Los entornos NO heredan vars, services ni routes.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "demos-berutti",
@@ -13,8 +19,33 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    // Todo pasa primero por el Worker: sin sesion no se sirve ni un archivo.
+    // Todo pasa primero por el Worker: sin sesión no se sirve ni un archivo.
     "run_worker_first": true
   },
-  "observability": { "enabled": true }
+  "vars": { "HOSTS_CON_CLAVE": "*" },
+  "observability": { "enabled": true },
+
+  "env": {
+    "prueba": {
+      "name": "demos-prueba",
+      "workers_dev": true,
+      "services": [{ "binding": "HUB", "service": "hub-prueba", "entrypoint": "DemosAuth" }],
+      "vars": { "HUB_URL": "https://hub-prueba.pberuttidev.workers.dev", "HOSTS_CON_CLAVE": "" }
+    },
+
+    "produccion": {
+      "name": "demos-berutti",
+      "workers_dev": true,
+      "routes": [{ "pattern": "demos.beruttigroup.com", "custom_domain": true }],
+      "services": [{ "binding": "HUB", "service": "hub", "entrypoint": "DemosAuth" }],
+      // Al terminar la migración: HOSTS_CON_CLAVE = "", workers_dev = false y se borran los 3 secrets (README.md).
+      "vars": { "HUB_URL": "https://hub.beruttigroup.com", "HOSTS_CON_CLAVE": "demos-berutti.pberuttidev.workers.dev" }
+    },
+
+    "local": {
+      "name": "demos-local",
+      "services": [{ "binding": "HUB", "service": "hub-local", "entrypoint": "DemosAuth" }],
+      "vars": { "HUB_URL": "http://localhost:8787", "HOSTS_CON_CLAVE": "" }
+    }
+  }
 }

@@ -1,65 +1,82 @@
 # Demos privadas de Berutti Group
 
-Un solo Worker con **usuario y clave compartidos por el equipo** que sirve las demos completas (Brío, Eje, Compás,
-Alba y Pausa, más Fuelle —barbería— y Nácar —centro de belleza— de `..\turnos`, y la personalizada Falcioni de `..\seguros`).
-Tendal (tienda de ropa, de `..\ropa`), Fuelle y Nácar se arman solas con `npm run armar` (modo demo; sin contraseña:
-el panel entra con un botón de Dueño o Recepción). Cada demo trae la página, el panel (`/admin`) y los turnos (`/turnos`). Sirve para mostrarlas desde
-la tablet o el celular sin llevar la Mac. Sin sesión no se sirve ni un archivo.
+Un solo Worker que sirve las demos completas detrás de un login: Brío, Eje, Compás, Alba y Pausa (de `..\demos-rubros`),
+Fuelle y Nácar (turnos, de `..\turnos`), Tendal (ropa, de `..\ropa`), la personalizada de Falcioni (`..\seguros`) y la
+del **Centro Español** (sitio institucional del club, de `..\clubes`). Cada demo trae la página, el panel (`/admin`) y
+los turnos (`/turnos`). Sirve para mostrarlas desde la tablet o el celular. **Sin sesión no se sirve ni un archivo.**
 
-- Sin D1 ni R2: las demos corren enteras en el navegador (sql.js + `localStorage`). Entra en el plan **Workers Free**.
-- Las demos se arman en `..\demos-rubros`. Este proyecto solo las copia a `dist/_d/<id>/`.
+- Sin D1 ni R2: las demos corren enteras en el navegador (sql.js + `localStorage`).
+- Este proyecto solo copia las demos ya armadas a `dist/_d/<id>/` (`npm run armar` las rearma antes).
 - Reglas generales: `C:\Proyectos\CLAUDE.md`. Esto es solo para demos: `*.workers.dev` está bien.
+
+## Dos formas de entrar
+
+| | Con el hub (lo nuevo) | Con la clave compartida (lo de siempre) |
+|---|---|---|
+| Dónde | `demos.beruttigroup.com` (producción) · `demos-prueba.pberuttidev.workers.dev` (prueba) | Los hosts de `HOSTS_CON_CLAVE` (hoy, `demos-berutti.pberuttidev.workers.dev`) |
+| Cómo | Desde el hub: **Abrir las demos**. El hub da un ticket de un solo uso (60 s); este Worker lo canjea por service binding (`HUB`, entrypoint `DemosAuth` del hub) | Usuario y clave del equipo |
+| Corte | En **cada pedido** le pregunta al hub si la sesión sigue: logout, baja o cambio de contraseña cortan al instante | Cambiar `SESSION_SECRET` |
+| Cookie | `hub_demos` (`HttpOnly; Secure; SameSite=Lax`, solo para este host) | `sesion` firmada (Strict, 7 días) |
+
+Por qué `Lax` en `hub_demos`: se llega desde el hub (otro host) o desde un link de WhatsApp, y este Worker solo sirve GET
+(salvo `/_salir`), así que no abre la puerta a CSRF. La sesión del hub sigue siendo `Strict`. Este Worker nunca ve la base
+del hub ni quién es el usuario: solo puede llamar a `canjearTicket`, `validarDemo` y `cerrarDemo`.
 
 ## Cómo se usa
 
-1. Entrás a la URL, ponés usuario y clave.
+1. Desde el hub: **Abrir las demos** (o, en la URL vieja, usuario y clave).
 2. Elegís la demo. Queda guardada en una cookie: `/` es la landing de esa demo, `/admin` su panel, `/turnos` sus turnos.
 3. Para cambiar de demo: el botón chico **⇄** (abajo a la izquierda) o `/_elegir`.
 
-Dos personas a la vez, cada una en su dispositivo, no se pisan: la sesión no se corta y los datos de ejemplo quedan en
-el navegador de cada uno. Lo único que se pisa son dos pestañas del **mismo navegador** con demos distintas (comparten
-la cookie de demo elegida). Para volver a empezar una demo: panel → Mi cuenta → Reiniciar datos de ejemplo.
+Dos personas a la vez, cada una en su dispositivo, no se pisan: los datos de ejemplo quedan en el navegador de cada uno.
+Lo único que se pisa son dos pestañas del **mismo navegador** con demos distintas (comparten la cookie de demo elegida).
+Para volver a empezar una demo: panel → Mi cuenta → Reiniciar datos de ejemplo.
 
-## Probar en local
+## Entornos (`wrangler.jsonc`)
 
-```
-npm install
-copy .dev.vars.example .dev.vars      (y poner una clave cualquiera)
-npm run dev                           (arma dist/ con lo ya armado y prende wrangler dev)
-```
+| Entorno | Worker | Entrada |
+|---|---|---|
+| (sin entorno) | `demos-berutti` | Solo clave (`HOSTS_CON_CLAVE = "*"`). Es el que publica `desplegar.cmd`, como siempre. |
+| `prueba` | `demos-prueba` | Solo hub, atado a `hub-prueba`. |
+| `produccion` | `demos-berutti` (el mismo, conserva sus secrets) | Hub en `demos.beruttigroup.com` + clave en la URL vieja mientras dura la migración. Se publica después del hub de producción (sin el Worker `hub`, el service binding no resuelve). |
+| `local` | `demos-local` | Hub local (`npm run dev:hub`, con el hub corriendo en el puerto 8787). |
 
-## Publicar (lo hace Pablo, a mano)
-
-Una sola vez:
-
-```
-npx wrangler login                    (con pberuttidev@gmail.com)
-npx wrangler secret put DEMO_USER     (por ejemplo: equipo)
-npx wrangler secret put DEMO_PASSWORD (una clave larga y al azar, de 16 o más caracteres)
-npx wrangler secret put SESSION_SECRET (una cadena larga al azar, 32 o más caracteres)
-```
-
-Si el Worker todavía no existe, `wrangler secret put` ofrece crearlo. Cada vez que cambian las demos:
+## Probar
 
 ```
-desplegar.cmd                         (rearma las demos en ..\demos-rubros, las copia y hace wrangler deploy)
+npm test                              (tests del Worker, con un hub de mentira)
+npm run dev                           (modo clave: necesita .dev.vars, ver .dev.vars.example)
+npm run dev:hub                       (modo hub: primero `npm run dev` en ..\hub; abrir http://localhost:8788)
 ```
 
-Queda en `https://demos-berutti.<subdominio>.workers.dev`.
+## Publicar
+
+```
+npm run armar                                         (rearma las demos y arma dist/)
+npx wrangler deploy --env prueba                      (demos-prueba; antes tiene que estar publicado hub-prueba)
+desplegar.cmd                                         (el de siempre, con clave, hasta pasar a producción)
+```
+
+### Migración al hub (sin cortar el acceso)
+
+1. Publicar el hub de producción (`..\hub\docs\DESPLEGAR.md`).
+2. `npx wrangler deploy --env produccion`: `demos.beruttigroup.com` entra con el hub y la URL vieja sigue con la clave.
+   Desde acá, `desplegar.cmd` tiene que publicar con `--env produccion`.
+3. Cuando todo el equipo entra por el hub: en `env.produccion`, `HOSTS_CON_CLAVE = ""` y `workers_dev = false`; publicar
+   y borrar los secrets: `npx wrangler secret delete DEMO_USER --env produccion` (y `DEMO_PASSWORD`, `SESSION_SECRET`).
+   El entorno sin nombre (solo clave) se borra de `wrangler.jsonc`.
 
 ## Seguridad
 
-- Sesión: cookie `HttpOnly; Secure; SameSite=Strict` firmada (HMAC-SHA256), 7 días. No hay base: para **cerrar todas las
-  sesiones** (o si se pierde un dispositivo), cambiar `SESSION_SECRET`. Para cambiar la clave: `DEMO_PASSWORD`.
-- No hay límite de intentos de login (el plan Free no trae rate limiting). Por eso la clave tiene que ser larga y al azar;
-  cada intento fallido tarda 1 segundo.
-- Las demos mandan al navegador la lógica del panel y de los turnos (corre ahí). Estar detrás de la clave es lo que evita que
-  cualquiera la copie: **no compartir la clave ni el link con clientes**.
-- Las vitrinas públicas (`dist-vitrina-*`, solo la página) son otra cosa y no pasan por acá.
-- El Worker agrega a cada respuesta las cabeceras (CSP, noindex) que cada demo traía en su `_headers`.
+- Las demos mandan al navegador la lógica del panel y de los turnos (corre ahí). Estar detrás del login es lo que evita
+  que cualquiera la copie: **no compartir el link con clientes**.
+- La del Centro Español es un club real: siempre `noindex` y solo acá (`..\clubes\README.md`, A6).
+- El Worker agrega a cada respuesta las cabeceras (CSP, noindex) que cada demo traía en su `_headers`. Si la CSP de una
+  demo no permite estilos en línea, suma `'unsafe-inline'` solo a `style-src` (para el botón ⇄; los scripts quedan igual).
+- Modo clave: no hay límite de intentos; cada intento fallido tarda 1 segundo. Por eso la clave es larga y al azar, y
+  por eso se apaga al terminar la migración.
 
-## Límites del plan Free que importan acá
+## Tamaño
 
-- Cada pedido a una demo pasa por el Worker (100 mil requests por día, 10 ms de CPU cada uno; el chequeo de sesión usa
-  poco más de 1 ms). Abrir una demo son unas decenas de pedidos, así que alcanza de sobra para presentar.
-- 643 archivos y 8,9 MB (el tope del plan Free es 20.000 archivos y 25 MiB por archivo). `armar` avisa si se pasa.
+1.131 archivos y 16,5 MB (20/12/2026). El tope de Workers Assets es 20.000 archivos y 25 MiB por archivo: `armar` avisa
+si se pasa.

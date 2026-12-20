@@ -2,12 +2,16 @@
   "name": "demos-privadas",
   "private": true,
   "type": "module",
-  "description": "Worker con login que sirve las 5 demos completas de Berutti Group.",
-  "engines": { "node": ">=22.13" },
+  "description": "Worker con login (sesión del hub o clave compartida) que sirve las demos completas de Berutti Group.",
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "armar": "node scripts/armar.mjs",
     "armar:sin-rearmar": "node scripts/armar.mjs --sin-rearmar",
-    "dev": "node scripts/armar.mjs --sin-rearmar && wrangler dev"
+    "dev": "node scripts/armar.mjs --sin-rearmar && wrangler dev",
+    "test": "node --test --test-reporter=spec \"tests/**/*.test.mjs\"",
+    "dev:hub": "node scripts/armar.mjs --sin-rearmar && wrangler dev --env local --port 8788"
   },
   "devDependencies": {
     "wrangler": "4.165.0"

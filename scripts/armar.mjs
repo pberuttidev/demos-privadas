@@ -37,6 +37,13 @@ if (!sinRearmar) {
   if (r.status !== 0) fallar(`Fallo el armado de demo-ropa en ${ropa}`);
 }
 
+// El Centro Español vive en ..\clubes (sitio estático, modo demo con noindex).
+if (!sinRearmar) {
+  const clubes = resolve(origen, "..", "clubes");
+  const r = spawnSync(process.execPath, ["scripts/build.mjs", "--negocio", "centro-espanol", "--modo", "demo", "--salida", "dist-demo-centro-espanol"], { cwd: clubes, stdio: "inherit" });
+  if (r.status !== 0) fallar(`Fallo el armado del Centro Español en ${clubes}`);
+}
+
 const dist = join(aca, "dist");
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(join(dist, "_d"), { recursive: true });
@@ -54,6 +61,8 @@ for (const d of DEMOS) {
     cabeceras[d.id] = leerBloqueGeneral(readFileSync(h, "utf8"));
     rmSync(h);
   } else cabeceras[d.id] = {};
+  // Un _redirects dentro de una subcarpeta no lo aplica nadie: no se publica.
+  rmSync(join(hasta, "_redirects"), { force: true });
   const { n, b, grande } = contar(hasta);
   if (grande) fallar(`${d.id}: hay un archivo de mas de 25 MiB (limite de Workers Assets): ${grande}`);
   archivos += n; bytes += b;
