@@ -1,0 +1,15 @@
+{
+  "name": "demos-privadas",
+  "private": true,
+  "type": "module",
+  "description": "Worker con login que sirve las 5 demos completas de Berutti Group.",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "armar": "node scripts/armar.mjs",
+    "armar:sin-rearmar": "node scripts/armar.mjs --sin-rearmar",
+    "dev": "node scripts/armar.mjs --sin-rearmar && wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "4.165.0"
+  }
+}
