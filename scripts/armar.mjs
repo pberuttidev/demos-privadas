@@ -1,16 +1,22 @@
 // Arma dist/ con las 5 demos (dist/_d/<id>/...) y genera src/cabeceras.generated.js.
 //   node scripts/armar.mjs                   rearma antes las demos en ..\demos-rubros y despues las copia
 //   node scripts/armar.mjs --sin-rearmar     solo copia lo que ya esta armado
+//   node scripts/armar.mjs --solo brio,brio-base   rearma y cambia SOLO esas; las demás quedan como estaban en dist/
+//                                            (para no publicar de paso un cambio sin terminar de otro proyecto)
 //   node scripts/armar.mjs --origen <ruta>   otra carpeta de demos-rubros
 import { cpSync, rmSync, mkdirSync, existsSync, readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { DEMOS } from "../src/demos.js";
 
 const aca = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
-const sinRearmar = args.includes("--sin-rearmar");
+const iSolo = args.indexOf("--solo");
+const solo = iSolo >= 0 ? (args[iSolo + 1] ?? "").split(",").filter(Boolean) : null;
+const sinRearmar = args.includes("--sin-rearmar") || !!solo;
+// Las que salen de una sola config de ..\demos-rubros (las de rubro las arma armar-rubros.mjs).
+const CONFIG_DE = { "brio": "config/demo-completa.json", "brio-base": "config/demo-base.json" };
 const i = args.indexOf("--origen");
 const origen = resolve(i >= 0 ? args[i + 1] : join(aca, "..", "demos-rubros"));
 
@@ -19,7 +25,14 @@ if (!existsSync(origen)) fallar(`No existe la carpeta de origen: ${origen}`);
 if (!sinRearmar) {
   console.log("Rearmando las demos en", origen);
   correr(["scripts/armar-rubros.mjs"]);
-  correr(["scripts/build.mjs", "--modo", "demo", "--config", "config/demo-completa.json", "--salida", "dist-demo-completa"]);
+  for (const id of Object.keys(CONFIG_DE)) armarBrio(id);
+}
+if (solo) {
+  const mal = solo.filter((id) => !CONFIG_DE[id]);
+  if (!solo.length || mal.length) fallar(`--solo acepta: ${Object.keys(CONFIG_DE).join(", ")}`);
+  const faltan = DEMOS.filter((d) => !solo.includes(d.id) && !existsSync(join(aca, "dist", "_d", d.id, "index.html"))).map((d) => d.id);
+  if (faltan.length) fallar(`En dist/ faltan ${faltan.join(", ")}: corré npm run armar completo.`);
+  solo.forEach(armarBrio);
 }
 
 // Fuelle y Nácar viven en ..\turnos. Se rearman siempre que se rearma (son rápidas), salvo con --sin-rearmar.
@@ -45,15 +58,22 @@ if (!sinRearmar) {
 }
 
 const dist = join(aca, "dist");
-rmSync(dist, { recursive: true, force: true });
+if (!solo) rmSync(dist, { recursive: true, force: true });
 mkdirSync(join(dist, "_d"), { recursive: true });
 
-const cabeceras = {};
+const generado = join(aca, "src", "cabeceras.generated.js");
+const cabeceras = solo ? { ...(await import(pathToFileURL(generado).href)).default } : {};
 let archivos = 0, bytes = 0;
 for (const d of DEMOS) {
+  if (solo && !solo.includes(d.id)) {
+    const { n, b } = contar(join(dist, "_d", d.id));
+    archivos += n; bytes += b;
+    continue;
+  }
   const desde = join(origen, d.carpeta);
   if (!existsSync(join(desde, "index.html"))) fallar(`Falta ${d.carpeta}/index.html. Armala primero (o corre sin --sin-rearmar).`);
   const hasta = join(dist, "_d", d.id);
+  rmSync(hasta, { recursive: true, force: true });
   cpSync(desde, hasta, { recursive: true });
   // El _headers de cada demo no sirve dentro de una subcarpeta: lo leemos y lo aplica el Worker.
   const h = join(hasta, "_headers");
@@ -70,10 +90,13 @@ for (const d of DEMOS) {
 }
 if (archivos > 20000) fallar(`${archivos} archivos: pasa el limite de 20.000 del plan Free.`);
 
-writeFileSync(join(aca, "src", "cabeceras.generated.js"),
+writeFileSync(generado,
   "// Generado por scripts/armar.mjs. No editar a mano.\nexport default " + JSON.stringify(cabeceras, null, 2) + ";\n");
 console.log(`Listo: ${archivos} archivos, ${(bytes / 1048576).toFixed(1)} MB en dist/`);
 
+function armarBrio(id) {
+  correr(["scripts/build.mjs", "--modo", "demo", "--config", CONFIG_DE[id], "--salida", DEMOS.find((d) => d.id === id).carpeta]);
+}
 function correr(a) {
   const r = spawnSync(process.execPath, a, { cwd: origen, stdio: "inherit" });
   if (r.status !== 0) fallar(`Fallo: node ${a.join(" ")}`);

@@ -1,6 +1,6 @@
 # Demos privadas de Berutti Group
 
-Un solo Worker que sirve las demos completas detrás de un login: Brío, Eje, Compás, Alba y Pausa (de `..\demos-rubros`),
+Un solo Worker que sirve las demos completas detrás de un login: Brío, Brío base (sin turnos), Eje, Compás, Alba y Pausa (de `..\demos-rubros`),
 Fuelle y Nácar (turnos, de `..\turnos`), Tendal (ropa, de `..\ropa`), la personalizada de Falcioni (`..\seguros`) y la
 del **Centro Español** (sitio institucional del club, de `..\clubes`). Cada demo trae la página, el panel (`/admin`) y
 los turnos (`/turnos`). Sirve para mostrarlas desde la tablet o el celular. **Sin sesión no se sirve ni un archivo.**
@@ -53,6 +53,7 @@ npm run dev:hub                       (modo hub: primero `npm run dev` en ..\hub
 
 ```
 npm run armar                                         (rearma las demos y arma dist/)
+npm run armar -- --solo brio,brio-base                (rearma solo esas; las demás quedan como estaban en dist/)
 npx wrangler deploy --env prueba                      (demos-prueba; antes tiene que estar publicado hub-prueba)
 desplegar.cmd                                         (tests + armar + wrangler deploy --env produccion)
 ```

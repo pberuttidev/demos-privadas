@@ -1,6 +1,8 @@
 // Las demos. `carpeta` es la carpeta ya armada, relativa a C:\Proyectos\demos-rubros (la de seguros vive en ..\seguros).
 export const DEMOS = [
   { id: "brio",   carpeta: "dist-demo-completa", nombre: "Brío",   rubro: "Gimnasio",              color: "#e5533d" },
+  // La base: el mismo Brío para un gimnasio de musculación, sin turnos (config/demo-base.json, docs/turnos DR-36).
+  { id: "brio-base", carpeta: "dist-demo-base", nombre: "Brío base", rubro: "Gimnasio sin turnos", color: "#c8f53c" },
   { id: "eje",    carpeta: "dist-rubro-eje",     nombre: "Eje",    rubro: "Estudio de Pilates",    color: "#7aa6a1" },
   { id: "compas", carpeta: "dist-rubro-compas",  nombre: "Compás", rubro: "Escuela de Danzas",     color: "#d6336c" },
   { id: "alba",   carpeta: "dist-rubro-alba",    nombre: "Alba",   rubro: "Yoga y Meditación",     color: "#e0a458" },
