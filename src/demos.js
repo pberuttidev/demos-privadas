@@ -15,6 +15,8 @@ export const DEMOS = [
   { id: "nacar",  carpeta: "../turnos/dist-demo-nacar",  nombre: "Nácar",  rubro: "Centro de belleza (turnos)", color: "#d9a3b4" },
   // Tienda de ropa (Tendal, ficticia): se arma en ..\ropa con node scripts/build.mjs --negocio demo-ropa --modo demo --salida dist-demo-ropa
   { id: "tendal", carpeta: "../ropa/dist-demo-ropa", nombre: "Tendal", rubro: "Tienda de ropa", color: "#b5562f" },
+  // Clínica odontológica (Tilo, ficticia): se arma en ..\odontologia con node scripts/build.mjs --modo demo --salida dist-demo-tilo
+  { id: "tilo", carpeta: "../odontologia/dist-demo-tilo", nombre: "Tilo", rubro: "Odontología y ortodoncia", color: "#ff7a66" },
   { id: "falcioni", carpeta: "../seguros/dist-demo-falcioni", nombre: "Falcioni", rubro: "Seguros (Roberto Falcioni)", color: "#F18815" },
   // Demo PRIVADA del sitio institucional del Centro Español (club real, noindex). Se arma en ..\clubes con
   // node scripts/build.mjs --negocio centro-espanol --modo demo --salida dist-demo-centro-espanol (clubes/README.md, A6).

@@ -17,6 +17,8 @@ const solo = iSolo >= 0 ? (args[iSolo + 1] ?? "").split(",").filter(Boolean) : n
 const sinRearmar = args.includes("--sin-rearmar") || !!solo;
 // Las que salen de una sola config de ..\demos-rubros (las de rubro las arma armar-rubros.mjs).
 const CONFIG_DE = { "brio": "config/demo-completa.json", "brio-base": "config/demo-base.json" };
+// Las que se pueden rearmar solas con --solo.
+const SOLAS = { ...Object.fromEntries(Object.keys(CONFIG_DE).map((id) => [id, () => armarBrio(id)])), tilo: armarTilo };
 const i = args.indexOf("--origen");
 const origen = resolve(i >= 0 ? args[i + 1] : join(aca, "..", "demos-rubros"));
 
@@ -28,11 +30,11 @@ if (!sinRearmar) {
   for (const id of Object.keys(CONFIG_DE)) armarBrio(id);
 }
 if (solo) {
-  const mal = solo.filter((id) => !CONFIG_DE[id]);
-  if (!solo.length || mal.length) fallar(`--solo acepta: ${Object.keys(CONFIG_DE).join(", ")}`);
+  const mal = solo.filter((id) => !SOLAS[id]);
+  if (!solo.length || mal.length) fallar(`--solo acepta: ${Object.keys(SOLAS).join(", ")}`);
   const faltan = DEMOS.filter((d) => !solo.includes(d.id) && !existsSync(join(aca, "dist", "_d", d.id, "index.html"))).map((d) => d.id);
   if (faltan.length) fallar(`En dist/ faltan ${faltan.join(", ")}: corré npm run armar completo.`);
-  solo.forEach(armarBrio);
+  solo.forEach((id) => SOLAS[id]());
 }
 
 // Fuelle y Nácar viven en ..\turnos. Se rearman siempre que se rearma (son rápidas), salvo con --sin-rearmar.
@@ -56,6 +58,9 @@ if (!sinRearmar) {
   const r = spawnSync(process.execPath, ["scripts/build.mjs", "--negocio", "centro-espanol", "--modo", "demo", "--salida", "dist-demo-centro-espanol"], { cwd: clubes, stdio: "inherit" });
   if (r.status !== 0) fallar(`Fallo el armado del Centro Español en ${clubes}`);
 }
+
+// Tilo (clínica odontológica) vive en ..\odontologia.
+if (!sinRearmar) armarTilo();
 
 const dist = join(aca, "dist");
 if (!solo) rmSync(dist, { recursive: true, force: true });
@@ -96,6 +101,11 @@ console.log(`Listo: ${archivos} archivos, ${(bytes / 1048576).toFixed(1)} MB en 
 
 function armarBrio(id) {
   correr(["scripts/build.mjs", "--modo", "demo", "--config", CONFIG_DE[id], "--salida", DEMOS.find((d) => d.id === id).carpeta]);
+}
+function armarTilo() {
+  const odontologia = resolve(origen, "..", "odontologia");
+  const r = spawnSync(process.execPath, ["scripts/build.mjs", "--modo", "demo", "--salida", "dist-demo-tilo"], { cwd: odontologia, stdio: "inherit" });
+  if (r.status !== 0) fallar(`Fallo el armado de Tilo en ${odontologia}`);
 }
 function correr(a) {
   const r = spawnSync(process.execPath, a, { cwd: origen, stdio: "inherit" });
