@@ -53,7 +53,7 @@ npm run dev:hub                       (modo hub: primero `npm run dev` en ..\hub
 
 ```
 npm run armar                                         (rearma las demos y arma dist/)
-npm run armar -- --solo brio,brio-base,tilo           (rearma solo esas; las demás quedan como estaban en dist/)
+npm run armar -- --solo brio,brio-base,tilo,pausa     (rearma solo esas; las demás quedan como estaban en dist/)
 npx wrangler deploy --env prueba                      (demos-prueba; antes tiene que estar publicado hub-prueba)
 desplegar.cmd                                         (tests + armar + wrangler deploy --env produccion)
 ```

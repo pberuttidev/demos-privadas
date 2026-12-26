@@ -18,7 +18,7 @@ const sinRearmar = args.includes("--sin-rearmar") || !!solo;
 // Las que salen de una sola config de ..\demos-rubros (las de rubro las arma armar-rubros.mjs).
 const CONFIG_DE = { "brio": "config/demo-completa.json", "brio-base": "config/demo-base.json" };
 // Las que se pueden rearmar solas con --solo.
-const SOLAS = { ...Object.fromEntries(Object.keys(CONFIG_DE).map((id) => [id, () => armarBrio(id)])), tilo: armarTilo };
+const SOLAS = { ...Object.fromEntries(Object.keys(CONFIG_DE).map((id) => [id, () => armarBrio(id)])), tilo: armarTilo, pausa: () => correr(["scripts/armar-rubros.mjs", "pausa"]) };
 const i = args.indexOf("--origen");
 const origen = resolve(i >= 0 ? args[i + 1] : join(aca, "..", "demos-rubros"));
 
